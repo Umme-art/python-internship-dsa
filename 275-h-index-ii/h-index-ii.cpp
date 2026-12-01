@@ -1,17 +1,17 @@
 class Solution {
 public:
     int hIndex(vector<int>& citations) {
-        sort(citations.begin(),citations.end(),greater<int>());
         int n = citations.size();
-        int count = 0;
-
-        for(int i = 0; i < n; i++){
-            if(citations[i] > i){
-                count++;
-            }else{
-                break;
+        int i = 0 , j = n-1;
+        int ans = 0;
+        while(i <= j){
+            int mid = i + (j-i)/2 ;
+            if(citations[mid] < n-mid) i = mid + 1;
+            else if(citations[mid] >= n-mid){
+                ans = n-mid;
+                j = mid - 1;
             }
         }
-        return count;
+        return ans;
     }
 };
