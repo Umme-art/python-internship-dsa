@@ -1,39 +1,37 @@
 class Solution {
-public:
-    bool isRectangleCover(vector<vector<int>>& rectangles) {
-    set<pair<long long, long long>> corners;
-    int minx = INT_MAX;
-    int miny = INT_MAX;
-    int maxx = INT_MIN;
-    int maxy = INT_MIN;
-    long long area = 0;
-    
-    for (const auto& rect : rectangles) {
-        minx = min(minx, rect[0]);
-        miny = min(miny, rect[1]);
-        maxx = max(maxx, rect[2]);
-        maxy = max(maxy, rect[3]);
-        area +=  static_cast<long long>(rect[2] - rect[0]) * (rect[3] - rect[1]);
-        pair<long long, long long> p1 = {rect[0], rect[1]};
-        pair<long long, long long> p2 = {rect[0], rect[3]};
-        pair<long long, long long> p3 = {rect[2], rect[3]};
-        pair<long long, long long> p4 = {rect[2], rect[1]};
-        
-        if (!corners.insert(p1).second) corners.erase(p1);
-        if (!corners.insert(p2).second) corners.erase(p2);
-        if (!corners.insert(p3).second) corners.erase(p3);
-        if (!corners.insert(p4).second) corners.erase(p4);
+ public:
+  bool isRectangleCover(vector<vector<int>>& rectangles) {
+    int n = rectangles.size();
+
+    if (n == 1) return true;
+
+    // maps all points to a respective calculation. If it is a valid rectangle,
+    // all interior points should have count 0, bootom left most and top right
+    // most point should have value 1, and top left and bottom right should have
+    // count -1. If it is different than this, it is not a perfect rectangle.
+    map<pair<int, int>, int> pointCounts;
+
+    for (auto& rect : rectangles) {
+      pointCounts[{rect[0], rect[1]}]++;
+      pointCounts[{rect[2], rect[3]}]++;
+      pointCounts[{rect[0], rect[3]}]--;
+      pointCounts[{rect[2], rect[1]}]--;
     }
-    
-    if (corners.size() != 4 ||
-        corners.count({minx, miny}) == 0 ||
-        corners.count({minx, maxy}) == 0 ||
-        corners.count({maxx, miny}) == 0 ||
-        corners.count({maxx, maxy}) == 0) {
-        return false;
+
+    int numMarks = 0;
+
+    for (auto it = pointCounts.begin(); it != pointCounts.end(); it++) {
+      if (it->second != 0) {
+
+        // this condition is added because in not perfect 
+        // rectangles, overlapping corners will cause the absolute
+        // value of that corner to go beyond 1
+        if (abs(it->second) != 1) return false;
+
+        numMarks++;
+      }
     }
-    
-    long long expectedArea =  static_cast<long long>(maxx - minx) * (maxy - miny);
-    return area == expectedArea;
-}
+
+    return numMarks == 4;
+  }
 };
