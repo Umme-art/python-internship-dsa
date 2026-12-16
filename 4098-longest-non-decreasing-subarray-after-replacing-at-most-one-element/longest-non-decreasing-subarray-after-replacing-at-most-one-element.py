@@ -15,4 +15,4 @@ class Solution:
             changed = nextChanged
 
         return ans
-       
+        
